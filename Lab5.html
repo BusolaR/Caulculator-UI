@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <!-- TODO: Replace "Your Name" with your name -->
+  <meta name="author" content="Busola Rokosu" />
+
+  <title>Busola's Calculator UI</title>
+
+  <style>
+    
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+
+      background-color:beige;
+
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+         flex-direction: column;
+        
+    }
+
+    header {
+      
+        font-size:26px;
+         font-weight:bold;
+          margin:20px;
+         text-align:center;
+      
+    }
+
+    /* ---------- Calculator Container ---------- */
+    .calculator {
+     
+      background-color:grey;
+      padding:20px;
+      border-radius: 13px;
+      width:350px;
+    }
+
+    /* ---------- Display ---------- */
+    .display {
+    
+      background-color:black;
+      text-align: right;
+      font-size: large;
+      padding:16px;
+      color:antiquewhite;
+      
+
+    }
+
+    /* ---------- Keypad Layout ---------- */
+    .keypad {
+      
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+
+    /* ---------- Buttons ---------- */
+    button {
+      
+         padding:14px;
+          border:none;
+           border-radius:6px;
+            background-color:blueviolet;
+             font-size:15px;
+              cursor: pointer;
+      
+    }
+
+    button:hover {
+     
+        filter: brightness(80%);
+    }
+  </style>
+</head>
+
+<body>
+
+
+  <header>The Calculator Challenge</header>
+
+  <div class="calculator">
+
+    
+    <div class="display">0</div>
+
+    
+    <div class="keypad">
+      <button>abs</button>
+      <button>ft to m</button>
+      <button>m to ft</button>
+      <button>sqrt</button>
+
+      <button>7</button><button>8</button>
+      <button>9</button><button>-</button>
+
+      <button>4</button><button>5</button>
+      <button>6</button><button>/</button>  
+
+      <button>1</button><button>2</button>
+      <button>3</button> <button>X</button>
+
+      <button>0</button><button>C</button>
+      <button>=</button><button>+</button>
+    </div>
+
+  </div>
+
+ 
+   <script>
+    let displayValue= "0";
+    let storedVal= null;
+    let currentOperator=null;
+    let waiting= false;
+    const display = document.querySelector(".display");
+    const buttons = document.querySelectorAll("button");
+
+    function updateDisplay(){
+      display.textContent =displayValue;
+    }
+
+     // Build base-10 numbers
+
+    function number(num){
+      if(waiting){
+        displayValue=num;
+        waiting=false;
+      }else {
+        displayValue = (displayValue=="0")? num :(displayValue + num);
+      }
+      updateDisplay();
+
+    }
+
+    //calculation function (addition,subtraction,multiplication,division)
+    function calculate(){
+      const first =parseFloat(storedVal);
+      const second = parseFloat(displayValue);
+
+      let result;
+
+      if(currentOperator === "+") result = first + second;
+      if(currentOperator === "-") result = first - second;
+      if(currentOperator === "X") result = first * second;
+      if(currentOperator === "/") result = first / second;
+
+
+      displayValue =String(result);
+      storedVal =String(result);
+    }
+
+    //operation functions 
+      function doOperation(operator) {
+      if (currentOperator && !waiting) {
+        calculate();
+        updateDisplay();
+      }
+      storedVal=displayValue;
+      currentOperator=operator;
+      waiting =true;
+    }
+//completes previous operation before it starts a n
+      function runEquals() {
+        if (!currentOperator) return;
+          calculate();
+           currentOperator = null;
+           waiting = true;
+           updateDisplay();
+}
+
+//clear 
+function clear(){
+  displayValue="0";
+  storedVal = null;
+  currentOperator = null;
+  waiting = false;
+  updateDisplay();
+
+//converts value from feet to meters
+}
+function ftToMeters(){
+  let value=parseFloat(displayValue);
+  displayValue=(value * 0.3048).toString();
+  updateDisplay();
+
+}
+
+//converts value from meters to feet
+function metersToFeet() {
+
+  if (currentOperator) calculate();
+
+  let value = parseFloat(displayValue);
+  displayValue = (value / 0.3048).toString();
+  updateDisplay();
+}
+// absolute function: turn negative numbers to positive
+function absoluteValue(){
+  if(currentOperator) calculate();
+  let value =parseFloat(displayValue);
+  displayValue=Math.abs(value).toString();
+  updateDisplay();
+}
+
+//take the square root of values
+function squareRoot(){
+  if(currentOperator) calculate();
+  let value =parseFloat(displayValue);
+  displayValue=Math.sqrt(value).toString();
+  updateDisplay();
+
+}
+// button operation
+buttons.forEach(button => {
+
+  let value = button.textContent;
+
+  button.addEventListener("click", () => {
+
+    if (!isNaN(value)) {
+      number(value);
+      return;
+    }
+//clear function
+    if (value === "C") {
+      clear();
+      return;
+    }
+
+    if (value === "=") {
+      runEquals();
+      return;
+    }
+//
+    if (value === "+" || value === "-" || value === "X" || value === "/") {
+      doOperation(value);
+      return;
+    }
+
+    if (value === "ft to m") {
+      ftToMeters();
+      return;
+    }
+
+    if (value === "m to ft") {
+      metersToFeet();
+      return;
+    }
+
+    if (value === "abs") {
+      absoluteValue();
+      return;
+    }
+
+    if (value === "sqrt") {
+      squareRoot();
+      return;
+    }
+
+  });
+
+});
+
+updateDisplay();
+
+
+   </script>
+</body>
+</html>
